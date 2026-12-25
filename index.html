@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080808"><meta name="description" content="منوی دیجیتال کافه ۸۵۱">
+  <title>کافه ۸۵۱ | منوی دیجیتال</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="./"><span class="brand-mark">۸۵۱</span><span><b id="cafeName">کافه ۸۵۱</b><small>منوی دیجیتال</small></span></a>
+  <a class="admin-link" href="admin.html">مدیریت</a>
+</header>
+<main>
+  <section class="hero">
+    <div class="hero-copy"><p class="eyebrow">CAFE · 851</p><h1 id="heroTitle">یک مکث،<br><em>یک طعم متفاوت.</em></h1>
+      <p id="introText">به کافه ۸۵۱ خوش آمدید. انتخاب بعدی شما همین‌جاست.</p>
+      <a class="scroll-link" href="#menu">مشاهده منو <span>↓</span></a></div>
+    <div class="hero-art"><div class="hero-ring"></div><div class="hero-number">851</div><div class="hero-caption">COFFEE / MOMENTS / YOU</div></div>
+  </section>
+  <section id="menu" class="menu-section">
+    <div class="section-heading"><div><p class="eyebrow">OUR SELECTION</p><h2>منوی کافه</h2></div><span id="itemCount" class="muted"></span></div>
+    <div class="search-wrap"><span>⌕</span><input id="searchInput" type="search" placeholder="جست‌وجوی نوشیدنی یا دسر..." aria-label="جست‌وجوی محصولات"></div>
+    <nav id="categoryNav" class="category-nav" aria-label="دسته‌بندی‌ها"></nav>
+    <div id="menuGrid" class="menu-grid"><div class="loading">در حال بارگذاری منو...</div></div>
+    <p id="emptyState" class="empty-state hidden">موردی پیدا نشد.</p>
+  </section>
+</main>
+<footer class="site-footer"><div><b id="footerName">کافه ۸۵۱</b><p>لحظه‌های خوب، طعم‌های ماندگار.</p></div><a id="instagramLink" class="instagram hidden" target="_blank" rel="noopener">◎ پیج اینستاگرام</a><span>© Café 851</span></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js"></script><script src="js/app.js"></script>
+</body></html>

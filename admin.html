@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#080808"><title>مدیریت | کافه ۸۵۱</title><link rel="stylesheet" href="css/style.css"></head>
+<body class="admin-body"><header class="site-header"><a class="brand" href="./"><span class="brand-mark">۸۵۱</span><span><b>کافه ۸۵۱</b><small>پنل مدیریت</small></span></a><a class="admin-link" href="./">مشاهده منو ↗</a></header>
+<main class="admin-main">
+<section id="loginPanel" class="login-card"><p class="eyebrow">PRIVATE ACCESS</p><h1>ورود مدیر</h1><p class="muted">برای مدیریت منو وارد حساب کاربری شوید.</p><form id="loginForm"><label>ایمیل<input id="email" type="email" required autocomplete="username" placeholder="admin@example.com"></label><label>رمز عبور<input id="password" type="password" required autocomplete="current-password" placeholder="رمز عبور"></label><button class="primary-btn" type="submit">ورود به پنل</button></form><p id="loginMessage" class="form-message"></p></section>
+<section id="dashboard" class="hidden">
+  <div class="dashboard-head"><div><p class="eyebrow">CONTROL ROOM</p><h1>مدیریت کافه</h1></div><button id="logoutBtn" class="ghost-btn">خروج</button></div>
+  <div class="stats"><div><b id="statProducts">۰</b><span>محصول</span></div><div><b id="statCategories">۰</b><span>دسته‌بندی</span></div><div><b id="statSold">۰</b><span>ناموجود</span></div></div>
+  <div class="admin-tabs"><button class="tab active" data-tab="products">محصولات</button><button class="tab" data-tab="categories">دسته‌بندی‌ها</button><button class="tab" data-tab="settings">تنظیمات کافه</button></div>
+  <section id="tab-products" class="admin-panel"><div class="panel-title"><h2>محصولات</h2><button id="addProductBtn" class="primary-btn">＋ محصول جدید</button></div><div id="productList" class="admin-list"></div></section>
+  <section id="tab-categories" class="admin-panel hidden"><div class="panel-title"><h2>دسته‌بندی‌ها</h2><button id="addCategoryBtn" class="primary-btn">＋ دسته جدید</button></div><div id="categoryList" class="admin-list"></div></section>
+  <section id="tab-settings" class="admin-panel hidden"><h2>اطلاعات کافه</h2><form id="settingsForm" class="settings-form">
+    <label>نام کافه<input id="settingName" required></label><label>معرفی کوتاه<textarea id="settingIntro" rows="3"></textarea></label>
+    <label>آدرس پیج اینستاگرام (اختیاری)<input id="settingInstagram" type="url" placeholder="https://instagram.com/yourpage"></label>
+    <label>لوگوی کافه<input id="settingLogo" type="file" accept="image/*"></label><label>تصویر اصلی<input id="settingBanner" type="file" accept="image/*"></label>
+    <button class="primary-btn" type="submit">ذخیره تنظیمات</button></form><div class="qr-area"><h3>QR منوی عمومی</h3><div id="qrcode"></div><button id="downloadQr" class="ghost-btn">دریافت QR</button><p class="muted">این QR به منوی مشتری وصل می‌شود، نه پنل مدیریت.</p></div>
+  </section>
+  <p id="adminMessage" class="form-message"></p>
+</section>
+</main>
+<dialog id="itemDialog" class="edit-dialog"><form id="itemForm" method="dialog"><div class="panel-title"><h2 id="itemDialogTitle">محصول جدید</h2><button type="button" class="close-dialog" id="closeItem">×</button></div><input id="itemId" type="hidden"><label>نام محصول<input id="itemName" required></label><label>توضیحات<textarea id="itemDescription" rows="2"></textarea></label><label>قیمت (تومان)<input id="itemPrice" type="number" min="0" required></label><label>دسته‌بندی<select id="itemCategory" required></select></label><label>عکس محصول<input id="itemImage" type="file" accept="image/*"></label><label class="check-label"><input id="itemAvailable" type="checkbox" checked> موجود است</label><label class="check-label"><input id="itemVisible" type="checkbox" checked> نمایش در منو</label><button class="primary-btn" type="submit">ذخیره محصول</button></form></dialog>
+<dialog id="categoryDialog" class="edit-dialog"><form id="categoryForm" method="dialog"><div class="panel-title"><h2>دسته‌بندی</h2><button type="button" class="close-dialog" id="closeCategory">×</button></div><input id="categoryId" type="hidden"><label>نام دسته<input id="categoryName" required></label><button class="primary-btn" type="submit">ذخیره</button></form></dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script><script src="js/config.js"></script><script src="js/admin.js"></script>
+</body></html>

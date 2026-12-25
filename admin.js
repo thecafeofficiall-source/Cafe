@@ -1,0 +1,39 @@
+const $=s=>document.querySelector(s), client=window.cafe851Client;
+const money=n=>new Intl.NumberFormat('fa-IR').format(Number(n||0));
+let products=[],categories=[],settings={};
+const msg=t=>$('#adminMessage').textContent=t;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function configured(){return !!client}
+async function init(){if(!configured()){$('#loginMessage').textContent='ابتدا آدرس و کلید عمومی Supabase را در فایل js/config.js وارد کنید.';$('#loginForm').querySelector('button').disabled=true;return}
+ const {data:{session}}=await client.auth.getSession();if(session)await showDashboard();}
+$('#loginForm').onsubmit=async e=>{e.preventDefault();$('#loginMessage').textContent='در حال ورود...';const {error}=await client.auth.signInWithPassword({email:$('#email').value,password:$('#password').value});if(error)$('#loginMessage').textContent='ورود ناموفق: '+error.message;else await showDashboard()};
+async function showDashboard(){
+ const {data:{user}}=await client.auth.getUser();const {data:profile,error}=await client.from('user_roles').select('role').eq('user_id',user.id).maybeSingle();
+ if(error||profile?.role!=='admin'){await client.auth.signOut();$('#loginMessage').textContent='این حساب دسترسی مدیر ندارد.';return}
+ $('#loginPanel').classList.add('hidden');$('#dashboard').classList.remove('hidden');await refresh();
+}
+$('#logoutBtn').onclick=async()=>{await client.auth.signOut();location.reload()};
+async function refresh(){
+ const [p,c,s]=await Promise.all([client.from('products').select('*').order('sort_order'),client.from('categories').select('*').order('sort_order'),client.from('cafe_settings').select('*').eq('id',1).maybeSingle()]);
+ if(p.error||c.error){msg('خطا در دریافت اطلاعات: '+(p.error?.message||c.error?.message));return}
+ products=p.data||[];categories=c.data||[];settings=s.data||{};
+ $('#statProducts').textContent=money(products.length);$('#statCategories').textContent=money(categories.length);$('#statSold').textContent=money(products.filter(x=>!x.available).length);
+ $('#productList').innerHTML=products.map(x=>`<div class="admin-row">${x.image_url?`<img src="${esc(x.image_url)}" alt="">`:'<div class="brand-mark">۸۵۱</div>'}<div class="row-copy"><b>${esc(x.name)}</b><small>${money(x.price)} تومان · ${x.available?'موجود':'ناموجود'} · ${x.visible?'نمایش':'مخفی'}</small></div><div class="row-actions"><button data-edit="${x.id}">ویرایش</button><button data-delete="${x.id}">حذف</button></div></div>`).join('')||'<p class="muted">هنوز محصولی ثبت نشده است.</p>';
+ $('#categoryList').innerHTML=categories.map(x=>`<div class="admin-row"><div class="row-copy"><b>${esc(x.name)}</b><small>${x.visible?'نمایش':'مخفی'}</small></div><div class="row-actions"><button data-catedit="${x.id}">ویرایش</button><button data-catdelete="${x.id}">حذف</button></div></div>`).join('')||'<p class="muted">دسته‌ای ثبت نشده است.</p>';
+ $('#settingName').value=settings.cafe_name||'کافه ۸۵۱';$('#settingIntro').value=settings.intro||'';$('#settingInstagram').value=settings.instagram_url||'';
+ $('#itemCategory').innerHTML=categories.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');
+ makeQR();
+}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.admin-panel').forEach(x=>x.classList.add('hidden'));$('#tab-'+b.dataset.tab).classList.remove('hidden')});
+function openItem(p){$('#itemForm').reset();$('#itemId').value=p?.id||'';$('#itemName').value=p?.name||'';$('#itemDescription').value=p?.description||'';$('#itemPrice').value=p?.price??'';$('#itemCategory').value=p?.category_id||categories[0]?.id||'';$('#itemAvailable').checked=p?.available??true;$('#itemVisible').checked=p?.visible??true;$('#itemDialogTitle').textContent=p?'ویرایش محصول':'محصول جدید';$('#itemDialog').showModal()}
+$('#addProductBtn').onclick=()=>openItem();$('#closeItem').onclick=()=>$('#itemDialog').close();
+$('#productList').onclick=async e=>{const id=e.target.dataset.edit||e.target.dataset.delete;if(!id)return;if(e.target.dataset.edit){openItem(products.find(x=>x.id===id));return}if(confirm('این محصول حذف شود؟')){const {error}=await client.from('products').delete().eq('id',id);msg(error?.message||'محصول حذف شد.');refresh()}};
+async function upload(file,folder){if(!file)return null;const ext=(file.name.split('.').pop()||'jpg').toLowerCase();const path=`${folder}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;const {error}=await client.storage.from('menu-images').upload(path,file,{upsert:false,contentType:file.type});if(error)throw error;return client.storage.from('menu-images').getPublicUrl(path).data.publicUrl}
+$('#itemForm').onsubmit=async e=>{e.preventDefault();try{const id=$('#itemId').value;const old=products.find(x=>x.id===id);const image=await upload($('#itemImage').files[0],'products');const row={name:$('#itemName').value.trim(),description:$('#itemDescription').value.trim(),price:Number($('#itemPrice').value),category_id:$('#itemCategory').value,available:$('#itemAvailable').checked,visible:$('#itemVisible').checked,image_url:image||old?.image_url||null,sort_order:old?.sort_order??products.length};const result=id?await client.from('products').update(row).eq('id',id):await client.from('products').insert(row);if(result.error)throw result.error;$('#itemDialog').close();msg('محصول ذخیره شد.');await refresh()}catch(err){msg('خطا: '+err.message)}};
+$('#addCategoryBtn').onclick=()=>{ $('#categoryForm').reset();$('#categoryId').value='';$('#categoryDialog').showModal()};$('#closeCategory').onclick=()=>$('#categoryDialog').close();
+$('#categoryList').onclick=async e=>{const id=e.target.dataset.catedit||e.target.dataset.catdelete;if(!id)return;const cat=categories.find(x=>x.id===id);if(e.target.dataset.catedit){$('#categoryId').value=id;$('#categoryName').value=cat.name;$('#categoryDialog').showModal()}else if(confirm('دسته حذف شود؟ ابتدا محصولات آن را به دسته دیگری منتقل کنید.')){const {error}=await client.from('categories').delete().eq('id',id);msg(error?.message||'دسته حذف شد.');refresh()}};
+$('#categoryForm').onsubmit=async e=>{e.preventDefault();const id=$('#categoryId').value;const row={name:$('#categoryName').value.trim(),sort_order:categories.find(x=>x.id===id)?.sort_order??categories.length,visible:true};const r=id?await client.from('categories').update(row).eq('id',id):await client.from('categories').insert(row);if(r.error)msg(r.error.message);else{$('#categoryDialog').close();msg('دسته ذخیره شد.');refresh()}};
+$('#settingsForm').onsubmit=async e=>{e.preventDefault();try{let logo=settings.logo_url||null,banner=settings.banner_url||null;if($('#settingLogo').files[0])logo=await upload($('#settingLogo').files[0],'branding');if($('#settingBanner').files[0])banner=await upload($('#settingBanner').files[0],'branding');const row={id:1,cafe_name:$('#settingName').value.trim(),intro:$('#settingIntro').value.trim(),instagram_url:$('#settingInstagram').value.trim()||null,logo_url:logo,banner_url:banner};const {error}=await client.from('cafe_settings').upsert(row);if(error)throw error;msg('تنظیمات ذخیره شد.');await refresh()}catch(err){msg('خطا: '+err.message)}};
+function makeQR(){const el=$('#qrcode');el.innerHTML='';if(window.QRCode)new QRCode(el,{text:location.href.replace(/admin\.html.*$/,'')||location.origin+'/Cafe/',width:180,height:180,colorDark:'#000',colorLight:'#fff',correctLevel:QRCode.CorrectLevel.H})}
+$('#downloadQr').onclick=()=>{const el=$('#qrcode').querySelector('canvas')||$('#qrcode').querySelector('img');if(!el){msg('QR هنوز آماده نیست.');return}const a=document.createElement('a');a.href=el.tagName==='CANVAS'?el.toDataURL('image/png'):el.src;a.download='cafe-851-qr.png';a.click()};
+init();
